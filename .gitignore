@@ -1,0 +1,5 @@
+ios/www/
+ios/build/
+ios/*.xcodeproj/
+ios/App/Info.plist
+ios/App/AppIcon*.png

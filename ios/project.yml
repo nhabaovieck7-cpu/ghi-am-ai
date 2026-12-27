@@ -1,0 +1,23 @@
+name: GhiAmAI
+options: { bundleIdPrefix: com.nhabaovieck7, deploymentTarget: { iOS: "16.4" } }
+targets:
+  GhiAmAI:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - { path: www, type: folder, buildPhase: resources }
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Ghi Âm AI
+        CFBundleShortVersionString: "5.0"
+        CFBundleVersion: "1"
+        CFBundleIcons: { CFBundlePrimaryIcon: { CFBundleIconFiles: [AppIcon60x60] } }
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]
+        NSMicrophoneUsageDescription: Ghi Âm AI dùng micro để ghi âm cuộc họp và hiện phụ đề.
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: com.nhabaovieck7.ghiamai, SWIFT_VERSION: "5.0", TARGETED_DEVICE_FAMILY: "1,2", CODE_SIGNING_ALLOWED: "NO" }

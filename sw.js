@@ -1,4 +1,4 @@
-const C='ghiamai-v4',F=['./','index.html','style.css?v=4','app.js?v=4','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='ghiamai-v5',F=['./','index.html','style.css?v=5','live.js?v=5','app.js?v=5','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||e.request.method!=='GET')return;
