@@ -1,7 +1,8 @@
 name: iPhone app
 on:
-  push: { branches: [main, 'v5-*'], paths: ['ios/**', '*.js', '*.html', '*.css', '.github/workflows/ios.yml'] }
+  push: { branches: [main, 'v*'], paths: ['ios/**', '*.js', '*.html', '*.css', '.github/workflows/ios.yml'] }
   workflow_dispatch:
+concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
   build:
@@ -27,12 +28,14 @@ jobs:
           xcrun simctl install $ID build/sim/Build/Products/Debug-iphonesimulator/GhiAmAI.app
           xcrun simctl privacy $ID grant microphone com.nhabaovieck7.ghiamai
           SIMCTL_CHILD_SELFTEST=1 xcrun simctl launch --console-pty $ID com.nhabaovieck7.ghiamai > build/log.txt 2>&1 &
-          sleep 9; xcrun simctl io $ID screenshot build/rec.png
-          xcrun simctl launch $ID com.apple.Preferences; sleep 11
-          xcrun simctl launch $ID com.nhabaovieck7.ghiamai; sleep 14
-          xcrun simctl io $ID screenshot build/after.png
-          grep SELFTEST build/log.txt || { tail -40 build/log.txt; exit 1; }
-          grep -q 'SELFTEST done' build/log.txt
+          w() { for i in $(seq 120); do grep -q "SELFTEST $1" build/log.txt && return; sleep 1; done; cat build/log.txt; return 1; }
+          w start; xcrun simctl io $ID screenshot build/rec.png
+          xcrun simctl launch $ID com.apple.Preferences
+          w done; grep SELFTEST build/log.txt
+          python3 - <<'PY'
+          import re
+          t=open('build/log.txt').read(); s=float(re.search(r'file seconds: ([\d.]+)',t)[1]); print('::notice::Ghi khi app ở nền:',s,'giây'); assert s>=14
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: test, path: "ios/build/*.*" }

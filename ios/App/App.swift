@@ -128,13 +128,33 @@ final class WebController: UIViewController, WKScriptMessageHandler, WKUIDelegat
     }
 
     #if DEBUG
-    // CI: tự ghi 20 giây, trong lúc đó máy ảo chuyển sang app khác, rồi in độ dài file.
+    // CI: chờ giao diện nạp xong, tự ghi, chờ app bị đẩy xuống nền đủ 15 giây rồi dừng và in độ dài file.
     private func selfTest() {
-        func js(_ s: String, _ done: @escaping (Any?) -> Void = { _ in }) { web.callAsyncJavaScript(s, arguments: [:], in: nil, in: .page) { r in done(try? r.get()) } }
-        let t: (Double, @escaping () -> Void) -> Void = { DispatchQueue.main.asyncAfter(deadline: .now() + $0, execute: $1) }
-        t(4) { js("localStorage.key_gemini='x';document.getElementById('settings').close();localStorage.cap='0';await startRec();return $('recState').textContent+' '+$('recWarn').textContent") { print("SELFTEST start:", $0 ?? "nil") } }
-        t(15) { print("SELFTEST state at 15s (0=active 2=background):", UIApplication.shared.applicationState.rawValue, "running:", self.rec.running) }
-        t(24) { js("await stopRec();const a=await dbAll();return JSON.stringify({n:a.length,dur:a[0]&&a[0].dur,size:a[0]&&a[0].audio.size,file:a[0]&&await durationOf(a[0].audio),warn:$('recWarn').textContent})") { print("SELFTEST result:", $0 ?? "nil"); print("SELFTEST done") } }
+        func log(_ s: String) { print("SELFTEST " + s); fflush(stdout) }
+        func js(_ s: String, _ done: @escaping (String) -> Void) {
+            web.callAsyncJavaScript(s, arguments: [:], in: nil, in: .page) { r in
+                switch r { case .success(let v): done("\(v ?? "nil")"); case .failure(let e): done("ERR \((e as NSError).userInfo)") }
+            }
+        }
+        var bg = 0
+        func waitLoaded(_ n: Int) {
+            js("return typeof startRec==='function' && document.readyState==='complete'") { ok in
+                if ok == "1" || n > 60 { log("loaded after \(n)s: \(ok)"); begin() } else { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { waitLoaded(n + 1) } }
+            }
+        }
+        func begin() {
+            js("localStorage.key_gemini='';document.getElementById('settings').close();localStorage.cap='0';await startRec();return $('recState').textContent+' '+$('recWarn').textContent") { log("start: " + $0); tick() }
+        }
+        func tick() {
+            if UIApplication.shared.applicationState == .background { bg += 1 }
+            if bg < 15 { return DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: tick) }
+            log("background seconds: \(bg), running: \(rec.running)")
+            rec.stop { r in
+                guard case .success(let f) = r, let a = try? AVAudioFile(forReading: Recorder.dir.appendingPathComponent(f)) else { log("FAIL \(r)"); return }
+                log("file seconds: \(Double(a.length) / a.processingFormat.sampleRate)"); log("done")
+            }
+        }
+        waitLoaded(0)
     }
     #endif
 }

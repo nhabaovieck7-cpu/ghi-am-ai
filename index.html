@@ -2,9 +2,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ghi Âm AI">
 <meta name="theme-color" content="#1e40af"><link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png"><title>Ghi Âm AI</title><link rel="stylesheet" href="style.css?v=5"></head>
+<link rel="apple-touch-icon" href="icon-192.png"><title>Ghi Âm AI</title><link rel="stylesheet" href="style.css?v=6"></head>
 <body>
-<header><h1>Ghi Âm AI <small>v5</small></h1><button id="btnSettings" class="ghost">Cài đặt</button></header>
+<header><h1>Ghi Âm AI <small>v6</small></h1><button id="btnSettings" class="ghost">Cài đặt</button></header>
 <main>
 <section id="rec">
  <div class="recbar">
@@ -47,10 +47,11 @@
  <p class="small">Lấy tại <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">aistudio.google.com/app/apikey</a>. Khoá chỉ lưu trên máy này. Với gói miễn phí, Google có thể dùng nội dung để cải thiện sản phẩm, vì vậy cuộc họp cần bảo mật nên dùng khoá trả phí.</p>
  <label>Ngôn ngữ người nói<select id="sSr"><option value="ja-JP">Tiếng Nhật</option><option value="vi-VN">Tiếng Việt</option><option value="en-US">Tiếng Anh</option></select></label>
  <label>Ngôn ngữ bản tóm tắt<select id="sLang"><option value="vi">Tiếng Việt</option><option value="ja">Tiếng Nhật</option><option value="both">Cả hai</option></select></label>
- <label>Cách dịch phụ đề<select id="sEngine"><option value="fast">Dịch tức thì (chạy theo lời nói)</option><option value="save">Tiết kiệm (dịch sau mỗi câu)</option></select></label>
+ <label>Cách dịch phụ đề<select id="sEngine"><option value="acc">Chính xác (hiểu ngữ cảnh, tự soát lại)</option><option value="fast">Dịch tức thì (ít lượt gọi, hợp khoá miễn phí)</option></select></label>
  <label class="sw"><input type="checkbox" id="sVoice"> Đọc bản dịch thành tiếng (chỉ dùng với tai nghe, cần “Dịch tức thì”)</label>
+ <label class="sw"><input type="checkbox" id="sNoise"> Lọc tiếng ồn (chỉ bật khi ngồi sát micro ở nơi rất ồn)</label>
  <label>Tên người, tên công ty, từ chuyên môn (mỗi dòng một từ)<textarea id="sTerms" placeholder="田中部長&#10;株式会社サクラ"></textarea></label>
  <label>Tự dừng khi im lặng<select id="sAuto"><option value="0">Không</option><option value="10">Sau 10 phút</option><option value="20">Sau 20 phút</option></select></label>
  <label>Mô hình tóm tắt<input id="sModel"></label>
  <div class="row"><button id="sSave">Lưu</button><button id="sClose" class="ghost">Đóng</button></div></div></dialog>
-<script src="live.js?v=5"></script><script src="app.js?v=5"></script></body></html>
+<script src="live.js?v=6"></script><script src="translate.js?v=6"></script><script src="app.js?v=6"></script></body></html>
